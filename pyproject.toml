@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mechanics-probe"
+dynamic = ["version"]
+description = "Check local model accuracy and unit consistency on paired mechanics problems"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = []
+
+[project.scripts]
+mechanics-probe = "mechanics_probe.cli:main"
+
+[tool.setuptools]
+packages = ["mechanics_probe"]
+
+[tool.setuptools.dynamic]
+version = { attr = "mechanics_probe.__version__" }
