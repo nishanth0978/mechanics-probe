@@ -21,7 +21,7 @@ def cli(*args, extra_env=None):
     return subprocess.run(
         [sys.executable, "-m", "mechanics_probe", *map(str, args)],
         cwd=ROOT, env={**os.environ, "PYTHONIOENCODING": "utf-8", **(extra_env or {})},
-        text=True, capture_output=True, timeout=15,
+        encoding="utf-8", capture_output=True, timeout=15,
     )
 
 
@@ -54,9 +54,16 @@ class EndpointTests(TestCase):
 
 class CommandLineTests(TestCase):
     def test_help_version_and_solutions(self):
-        self.assertIn("compare", cli("--help").stdout)
-        self.assertEqual(cli("--version").stdout.strip(), "0.1.0")
-        self.assertIn("420 N", cli("cases", "--solutions").stdout)
+        help_result = cli("--help")
+        self.assertEqual(help_result.returncode, 0, help_result.stderr)
+        self.assertIn("compare", help_result.stdout)
+        version = cli("--version")
+        self.assertEqual(version.returncode, 0, version.stderr)
+        self.assertEqual(version.stdout.strip(), "0.1.0")
+        solutions = cli("cases", "--solutions")
+        self.assertEqual(solutions.returncode, 0, solutions.stderr)
+        self.assertIn("420 N", solutions.stdout)
+        self.assertIn("A₁v₁ = A₂v₂", solutions.stdout)
 
     def test_discovery_prints_safely_and_probe_honors_explicit_model(self):
         unsafe = MODEL + "\x1b[31m"
