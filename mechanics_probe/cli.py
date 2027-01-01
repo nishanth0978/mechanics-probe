@@ -12,6 +12,23 @@ from .client import PRESETS, Client, Endpoint
 from . import report
 
 
+_ASCII_SOLUTION = str.maketrans({
+    "×": "*", "π": "*pi", "Δ": "Delta ", "₁": "1", "₂": "2", "²": "^2",
+})
+
+
+def _solution_line(case):
+    line = f"  {case.solution} Answer: {case.expected:.8g} {case.unit}"
+    encoding = getattr(sys.stdout, "encoding", None)
+    if encoding is not None:
+        try:
+            line.encode(encoding)
+        except UnicodeEncodeError:
+            # Keep redirected output readable on legacy console code pages.
+            line = line.translate(_ASCII_SOLUTION)
+    return line
+
+
 def _bounded_int(low, high):
     def parse(value):
         try:
@@ -106,7 +123,7 @@ def main(argv=None):
             for case in CASES:
                 print(f"{case.id:<17} {case.title}")
                 if args.solutions:
-                    print(f"  {case.solution} Answer: {case.expected:.8g} {case.unit}")
+                    print(_solution_line(case))
             return 0
 
         if args.command == "compare":
