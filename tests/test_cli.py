@@ -17,11 +17,11 @@ from .mock_api import (
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def cli(*args, extra_env=None):
+def cli(*args, extra_env=None, output_encoding="utf-8"):
     return subprocess.run(
         [sys.executable, "-m", "mechanics_probe", *map(str, args)],
         cwd=ROOT, env={**os.environ, "PYTHONIOENCODING": "utf-8", **(extra_env or {})},
-        encoding="utf-8", capture_output=True, timeout=15,
+        encoding=output_encoding, capture_output=True, timeout=15,
     )
 
 
@@ -64,6 +64,20 @@ class CommandLineTests(TestCase):
         self.assertEqual(solutions.returncode, 0, solutions.stderr)
         self.assertIn("420 N", solutions.stdout)
         self.assertIn("A₁v₁ = A₂v₂", solutions.stdout)
+
+    def test_solutions_support_legacy_output_encodings(self):
+        for encoding in ("cp1252", "ascii"):
+            with self.subTest(encoding=encoding):
+                solutions = cli("cases", "--solutions",
+                                extra_env={"PYTHONIOENCODING": encoding},
+                                output_encoding=encoding)
+                self.assertEqual(solutions.returncode, 0, solutions.stderr)
+                self.assertEqual(solutions.stdout.count("Answer:"), 4)
+                self.assertIn("40*pi rad/s", solutions.stdout)
+                self.assertIn("Delta U = m c_v Delta T", solutions.stdout)
+                self.assertIn("A1v1 = A2v2", solutions.stdout)
+                self.assertIn("(60/35)^2", solutions.stdout)
+                self.assertEqual(solutions.stderr, "")
 
     def test_discovery_prints_safely_and_probe_honors_explicit_model(self):
         unsafe = MODEL + "\x1b[31m"
